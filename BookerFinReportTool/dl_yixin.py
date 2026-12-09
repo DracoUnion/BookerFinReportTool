@@ -1,4 +1,4 @@
-"""子命令 dl-yixin：下载亿信（FinQa）研报。
+"""子命令 yixin：下载亿信（FinQa）研报。
 
 亿信研报预览接口：
   1. 研报 ID 是 base64 编码的 `mongo_id`，解码得到 `mongo_id`（如 `tonglianrecn_xxx`）。
@@ -209,7 +209,7 @@ def dl_yixin(args):
 
 
 def reg_subparser(subparsers):
-    p = subparsers.add_parser('dl-yixin', help='下载亿信（FinQa）研报 PDF')
+    p = subparsers.add_parser('yixin', help='下载亿信（FinQa）研报 PDF')
     p.add_argument('report_id', help='研报 ID（base64 或 mongo_id）')
     p.add_argument('-o', '--out-dir', default='.', help='输出目录')
     p.add_argument('-tk', '--token', default='', help='亿信 X-Auth-Token（fs1. 形式）')
