@@ -154,9 +154,13 @@ def _download_url(session, headers, file_key: str) -> str:
     return url
 
 
-def dl_yixin(args):
-    """下载亿信研报 PDF，文件名格式 `【日期】【机构】标题.pdf`。"""
-    mongo_id = _b64decode_report_id(args.report_id)
+def dl_yixin(args, report_id=None):
+    """下载亿信研报 PDF，文件名格式 `【日期】【机构】标题.pdf`。
+
+    `report_id` 缺省用 `args.report_id`；供 `yixin-batch` 复用时逐条传入。
+    返回输出文件路径（失败时抛出异常）。
+    """
+    mongo_id = _b64decode_report_id(report_id or args.report_id)
     logger.info(f'研报 ID → mongo_id：{mongo_id}')
 
     token = _resolve_token(args)
@@ -182,7 +186,7 @@ def dl_yixin(args):
 
     out_dir = getattr(args, 'out_dir', '.')
     base = f'【亿信】【{mongo_id}】研报.pdf'
-    if args.no_filename:
+    if getattr(args, 'no_filename', False):
         fname = path.join(out_dir, base)
     else:
         # 尽力从 getReport 元数据生成友好文件名
@@ -206,6 +210,7 @@ def dl_yixin(args):
     with open(fname, 'wb') as f:
         f.write(r.content)
     logger.info(f'[done] 已下载 {fname}（{len(r.content)} bytes）')
+    return fname
 
 
 def reg_subparser(subparsers):

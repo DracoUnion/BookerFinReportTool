@@ -4,7 +4,7 @@ import sys
 from . import __version__
 from .util import *
 from . import download, fetch, batch
-from . import dl_yixin
+from . import dl_yixin, yixin_fetch, yixin_batch
 from . import ingest, extract, index, wiki, backtest, leaderboard
 from . import consensus, narrative, debate, catalyst, counterfactual
 from . import quality, factor, config, doctor
@@ -50,6 +50,8 @@ def main():
     fetch.reg_subparser(subparsers)
     batch.reg_subparser(subparsers)
     dl_yixin.reg_subparser(subparsers)
+    yixin_fetch.reg_subparser(subparsers)
+    yixin_batch.reg_subparser(subparsers)
 
     # 公共流水线
     ingest.reg_subparser(subparsers)
