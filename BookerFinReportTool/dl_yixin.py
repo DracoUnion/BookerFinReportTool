@@ -14,6 +14,7 @@
 import os
 import re
 import json
+import uuid
 import base64
 import logging
 import sqlite3
@@ -167,6 +168,8 @@ def dl_yixin(args, report_id=None):
     session = requests.Session()
     headers = {
         'X-Auth-Token': token,
+        'X-Client-Platform': 'web',
+        'X-Request-Id': 'req_' + uuid.uuid4().hex,
         'User-Agent': args.user_agent,
         'Referer': CHAT_HOST + '/',
         'Origin': CHAT_HOST,
