@@ -21,6 +21,7 @@ import os
 import re
 import uuid
 import base64
+import time
 import logging
 from os import path
 import requests
@@ -53,15 +54,29 @@ def _headers(token: str, user_agent: str) -> dict:
     }
 
 
-def _post_json(session, headers, url, body):
-    """POST 并解析 {code,data} 信封，code!=200 抛出 RuntimeError。"""
-    r = session.post(url, json=body, headers=headers, timeout=60)
-    r.raise_for_status()
-    data = r.json()
-    code = data.get('code')
-    if code != 200:
-        raise RuntimeError(f'{url} 失败：code={code} msg={data.get("msg")}')
-    return data.get('data') or {}
+def _post_json(session, headers, url, body, retry=5, wait=3.0):
+    """POST 并解析 {code,data} 信封；对 429/5xx 做指数退避重试。
+
+    `retry` 为退避重试次数，`wait` 为初始退避秒数（按 1, 2, 4… 递增）。
+    """
+    delay = wait
+    for attempt in range(retry + 1):
+        r = session.post(url, json=body, headers=headers, timeout=60)
+        if r.status_code == 429 or r.status_code >= 500:
+            if attempt < retry:
+                retry_after = r.headers.get('Retry-After')
+                d = float(retry_after) if retry_after else delay
+                logger.warning(f'{url} 限流/服务端错误（HTTP {r.status_code}），{d:.0f}s 后重试（{attempt + 1}/{retry}）')
+                time.sleep(d)
+                delay = min(delay * 2, 30)
+                continue
+            raise RuntimeError(f'{url} 限流/服务端错误（HTTP {r.status_code}）重试 {retry} 次后仍失败')
+        r.raise_for_status()
+        data = r.json()
+        code = data.get('code')
+        if code != 200:
+            raise RuntimeError(f'{url} 失败：code={code} msg={data.get("msg")}')
+        return data.get('data') or {}
 
 
 def _id_of(item) -> str:
@@ -92,6 +107,7 @@ def _fetch_ids(headers, keyword, date_start, date_end, page_size, limit,
 
     start = len(first.get('result') or [])
     while page_key and (not limit or len(ids) < limit) and (total is None or start < total):
+        time.sleep(0.5)  # 翻页间隔，避免触发限流
         pg = _post_json(session, headers, f'{API_BASE}/overseas/getPageData', {
             'start_index': start,
             'size': page_size,
@@ -100,7 +116,6 @@ def _fetch_ids(headers, keyword, date_start, date_end, page_size, limit,
         })
         result = pg.get('result') or []
         total = pg.get('size', total)
-        got = 0
         for item in result:
             mid = _id_of(item)
             if not mid:
@@ -108,7 +123,6 @@ def _fetch_ids(headers, keyword, date_start, date_end, page_size, limit,
             if limit and len(ids) >= limit:
                 break
             ids.append(mid)
-            got += 1
         start += len(result)
         if not result:
             break
