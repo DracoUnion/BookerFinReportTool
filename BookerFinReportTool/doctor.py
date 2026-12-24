@@ -26,7 +26,7 @@ def doctor(args):
             ok = False
             logger.warning(f'[x] 依赖 {m} 缺失：{ex}')
     # 环境变量
-    key = os.environ.get('OPENAI_API_KEY') or args.key
+    key = os.environ.get('OPENAI_API_KEY') or args.oai_key
     if not key:
         ok = False
         logger.warning('[x] 未配置 OPENAI_API_KEY / -k')

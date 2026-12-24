@@ -56,7 +56,7 @@ def factor_build(args):
             ticker=t, factor=args.name, views=views_str,
         )
         ans = json_repair.loads(ext_code_block(llm.ask_chatgpt_retry(
-            ques, args.model, args,
+            ques, args.oai_model, args,
             parse_output=lambda s: ext_code_block(s),
         )))
         for rid in _rids_for(store, t):

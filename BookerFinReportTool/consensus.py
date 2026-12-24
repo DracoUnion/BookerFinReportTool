@@ -81,7 +81,7 @@ def consensus(args):
                 CONSENSUS_NOTE_PMT,
                 stats=json_dump_model(m.model_dump()),
             ),
-            args.model, args,
+            args.oai_model, args,
             parse_output=lambda s: ext_code_block(s),
         )))
         print(f'\n共识说明：{ans.get("note", "")}')

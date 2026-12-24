@@ -54,7 +54,7 @@ def extract_one(
         json_repair.loads(ext_code_block(s))
     )
     out: ExtractBundleLLMOut = llm.ask_chatgpt_retry(
-        ques, args.model, args,
+        ques, args.oai_model, args,
         parse_output=parse_output,
     )
 

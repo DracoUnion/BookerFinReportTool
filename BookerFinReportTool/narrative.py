@@ -78,7 +78,7 @@ def narrative(args):
                 theme=args.theme or '多主题',
                 timeline='\n'.join(timeline)[:30_000],
             ),
-            args.model, args,
+            args.oai_model, args,
             parse_output=ext_cont_block,
         )
 

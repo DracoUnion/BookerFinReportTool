@@ -97,7 +97,7 @@ def backtest(args):
     )
     try:
         ans = json_repair.loads(ext_code_block(llm.ask_chatgpt_retry(
-            ques, args.model, args,
+            ques, args.oai_model, args,
             parse_output=lambda s: ext_code_block(s),
         )))
         result.note = ans.get('note', '')

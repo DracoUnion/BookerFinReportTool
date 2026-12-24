@@ -60,7 +60,7 @@ def quality(args):
             continue
         ques = render_prompt(QUALITY_PMT, text=text[:40_000])
         ans = json_repair.loads(ext_code_block(llm.ask_chatgpt_retry(
-            ques, args.model, args,
+            ques, args.oai_model, args,
             parse_output=lambda s: ext_code_block(s),
         )))
         rep_q = QualityReport(

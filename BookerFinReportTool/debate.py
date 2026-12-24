@@ -58,7 +58,7 @@ def debate(args):
                 retrieved=retrieved,
                 opponent='\n'.join(bear_hist),
             ),
-            args.model, args,
+            args.oai_model, args,
             parse_output=ext_cont_block,
         )
         bull_hist.append(bull_txt)
@@ -74,7 +74,7 @@ def debate(args):
                 retrieved=retrieved,
                 opponent='\n'.join(bull_hist),
             ),
-            args.model, args,
+            args.oai_model, args,
             parse_output=ext_cont_block,
         )
         bear_hist.append(bear_txt)
@@ -87,7 +87,7 @@ def debate(args):
             bull='\n\n'.join(bull_hist),
             bear='\n\n'.join(bear_hist),
         ),
-        args.model, args,
+        args.oai_model, args,
         parse_output=lambda s: ext_code_block(s),
     )))
 
